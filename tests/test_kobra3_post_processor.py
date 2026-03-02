@@ -34,7 +34,7 @@ def reset_config():
             "bed_x_max": 220.0,
             "bed_y_min": 0.0,
             "bed_y_max": 220.0,
-            "firmware": "klipper",
+            "firmware": "marlin",
             "mesh_min": (10.0, 10.0),
             "mesh_max": (210.0, 210.0),
             "probe_count": (5, 5),
@@ -349,6 +349,15 @@ class TestMain:
         gcode.write_text("G28\nG1 X10 Y10 Z0.2 E1.0\n")
         ret = kpp.main([str(gcode)])
         assert ret == 0
+
+    def test_default_firmware_is_marlin_for_stock_kobra3(self, tmp_path):
+        """Stock Kobra 3 firmware is Marlin-based; default must use G29."""
+        gcode = tmp_path / "test.gcode"
+        gcode.write_text("G28\nG1 X10 Y10 Z0.2 E1.0\n")
+        kpp.main([str(gcode)])
+        content = gcode.read_text()
+        assert "G29" in content
+        assert "BED_MESH_CALIBRATE" not in content
 
     def test_returns_1_on_missing_file(self):
         ret = kpp.main(["/no/such/file.gcode"])

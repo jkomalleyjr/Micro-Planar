@@ -33,8 +33,11 @@ KOBRA3_CONFIG: dict = {
     "bed_y_min": 0.0,
     "bed_y_max": 220.0,
 
-    # Firmware type: "klipper" or "marlin"
-    "firmware": "klipper",
+    # Firmware type: "marlin" (stock Kobra 3) or "klipper" (custom firmware)
+    # Stock Kobra 3 firmware is Marlin-based and uses G29 for bed leveling.
+    # Switch to "klipper" only if you have installed a custom Klipper firmware
+    # (e.g. DuckPro-Kobra3) that exposes BED_MESH_CALIBRATE.
+    "firmware": "marlin",
 
     # Probe reachable area (inner limits of the probe, not the nozzle)
     "mesh_min": (10.0, 10.0),

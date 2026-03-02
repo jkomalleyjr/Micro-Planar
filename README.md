@@ -17,6 +17,39 @@ correction.
 | **Non-destructive** | Preserves all original G-code; only adds/modifies what is necessary |
 | **Slicer agnostic** | Works with PrusaSlicer, OrcaSlicer, Cura, and any slicer that supports post-processing scripts |
 
+## Compatibility
+
+### Does this work on the Kobra 3?
+
+**Yes** — the script is designed specifically for the Anycubic Kobra 3 (220 × 220 mm build volume).
+
+The Kobra 3 ships with a **Marlin-based firmware**. The script defaults to `"marlin"` mode, which generates the correct `G29` bed leveling command that the stock firmware understands.
+
+| Firmware | Mode | Bed leveling command injected |
+|---|---|---|
+| **Stock Kobra 3** (default) | `marlin` | `G29 L… R… F… B…` |
+| Custom Klipper (e.g. DuckPro-Kobra3) | `klipper` | `BED_MESH_CALIBRATE mesh_min=… mesh_max=… probe_count=…` |
+
+> **Note:** On the stock firmware the `L`/`R`/`F`/`B` area-constraint parameters in `G29`
+> may be silently ignored, causing a full-bed calibration instead of an adaptive one.
+> This is harmless — the printer will still level correctly before printing.
+> For true adaptive mesh (probe only the object footprint), install a community
+> Klipper firmware and use `--firmware klipper`.
+
+### Quick compatibility check
+
+Run the script on a test file and verify the output:
+
+```bash
+# Stock Kobra 3 (default — no flags needed)
+python kobra3_post_processor.py model.gcode
+# → injects: G29 L… R… F… B…
+
+# Custom Klipper firmware
+python kobra3_post_processor.py model.gcode --firmware klipper
+# → injects: BED_MESH_CALIBRATE mesh_min=… mesh_max=… probe_count=…
+```
+
 ## Requirements
 
 * Python 3.10 or newer (uses built-in modules only — no `pip install` needed)
@@ -66,8 +99,8 @@ KOBRA3_CONFIG = {
     "bed_y_min": 0.0,
     "bed_y_max": 220.0,
 
-    # "klipper" or "marlin"
-    "firmware": "klipper",
+    # "marlin" (stock Kobra 3, default) or "klipper" (custom Klipper firmware)
+    "firmware": "marlin",
 
     # Probe reachable area (inner limits of probe travel)
     "mesh_min": (10.0, 10.0),
